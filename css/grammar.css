@@ -15,6 +15,7 @@
 }
 .person .case { font-weight: 400; opacity: 0.85; }
 .person .case::before { content: "· "; }
+.person span:empty + .case::before { content: none; }
 
 .sentence {
   font-family: var(--font-sign);

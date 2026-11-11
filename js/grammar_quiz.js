@@ -180,8 +180,10 @@
     $("pic").textContent = it.e;
     $("pic").hidden = !it.e;
     // Without a person (es gibt) the line with person and case is left out.
+    // Possessive pronouns show only the case: the buttons already give the
+    // stem, so the person would add nothing.
     $("person").parentElement.hidden = !it.p;
-    $("person").textContent = it.p ? (FIXED ? it.p : `${it.p} → ${STEMS[it.p]}`) : "";
+    $("person").textContent = FIXED ? it.p : "";
     $("case").textContent = CASES[it.c];
     renderSentence($("sentence"), it);
     renderGloss(it);
