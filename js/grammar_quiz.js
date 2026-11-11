@@ -1,8 +1,10 @@
 // Fill-the-gap engine for the grammar exercises: possessive pronouns
-// (js/possessiv.js) and "es gibt" with ein/kein (js/esgibt.js). Both decline
-// alike, so the correct form is the stem (from the person, or the item's
-// own stem "w") plus the ending for the case of the round and the gender of
-// the noun.
+// (js/possessiv.js), "es gibt" with ein/kein (js/esgibt.js) and personal
+// pronouns in the dative (js/dativ.js).
+// The first two decline alike, so the correct form is the stem (from the
+// person, or the item's own stem "w") plus the ending for the case of the
+// round and the gender of the noun. An exercise with a fixed list of
+// answers ("options") stores the correct one with each sentence instead (a).
 (() => {
   const quizId = document.querySelector("[data-grammar]").dataset.grammar;
   const quiz = window.GRAMMAR[quizId];
@@ -18,7 +20,9 @@
   };
   // Endings on the answer buttons, in order: mein, meine, meinen, meinem,
   // meiner. An exercise with fewer cases can list fewer.
-  const CHOICES = quiz.choices || ["", "e", "en", "em", "er"];
+  // With fixed options the buttons show those words as they are.
+  const FIXED = Boolean(quiz.options);
+  const CHOICES = quiz.options || quiz.choices || ["", "e", "en", "em", "er"];
   const CASES = { nom: "Nominativ", akk: "Akkusativ", dat: "Dativ" };
   const GENDERS = { m: "maskulin", f: "feminin", n: "neutral", pl: "Plural" };
 
@@ -68,23 +72,28 @@
   let mistakes = new Map();
   let locked = false;
   let nextTimer = null;
-  let fixing = null; // after a mistake: the ending that must be chosen to go on
+  let fixing = null; // after a mistake: the choice that must be made to go on
   let last = null;
   let view = "quiz"; // "quiz" or "table"
 
-  // euer drops its second e before an ending: eure, euren, eurem, eurer.
   const stemOf = (it) => (it.p ? STEMS[it.p] : it.w);
 
-  function form(it, ending) {
-    const stem = stemOf(it);
-    const word = ending && stem === "euer" ? `eur${ending}` : stem + ending;
+  // The word for a button: a fixed option, or stem + ending. euer drops its
+  // second e before an ending: eure, euren, eurem, eurer.
+  function form(it, choice) {
+    let word = choice;
+    if (!FIXED) {
+      const stem = stemOf(it);
+      word = choice && stem === "euer" ? `eur${choice}` : stem + choice;
+    }
     return it.s.startsWith("___") ? word[0].toUpperCase() + word.slice(1) : word;
   }
 
-  const endingOf = (it) => ENDINGS[it.c][it.g];
+  const rightOf = (it) => (FIXED ? it.a : ENDINGS[it.c][it.g]);
 
   function rule(it) {
-    const e = endingOf(it);
+    if (FIXED) return `${CASES[it.c]} · ${it.p} → ${it.a}`;
+    const e = rightOf(it);
     return `${CASES[it.c]} · ${GENDERS[it.g]} → ${e ? `-${e}` : "ohne Endung"}`;
   }
 
@@ -93,7 +102,7 @@
     el.innerHTML = "";
     const [before, after] = it.s.split("___");
     const gap = document.createElement("span");
-    gap.className = word ? `gap filled g-${it.g}` : "gap";
+    gap.className = word ? `gap filled g-${it.g || "none"}` : "gap";
     gap.textContent = word || "   ";
     el.append(before, gap, after);
   }
@@ -172,7 +181,7 @@
     $("pic").hidden = !it.e;
     // Without a person (es gibt) the line with person and case is left out.
     $("person").parentElement.hidden = !it.p;
-    $("person").textContent = it.p ? `${it.p} → ${STEMS[it.p]}` : "";
+    $("person").textContent = it.p ? (FIXED ? it.p : `${it.p} → ${STEMS[it.p]}`) : "";
     $("case").textContent = CASES[it.c];
     renderSentence($("sentence"), it);
     renderGloss(it);
@@ -181,7 +190,7 @@
     $("feedback").innerHTML = `<span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis ${CHOICES.length}</span>.</span>`;
     buttons.forEach((b, i) => {
       b.disabled = false;
-      b.classList.remove("is-correct", "is-wrong", "g-m", "g-f", "g-n", "g-pl");
+      b.classList.remove("is-correct", "is-wrong", "g-m", "g-f", "g-n", "g-pl", "g-none");
       b.textContent = form(it, CHOICES[i]);
     });
     $("round-info").textContent = `Satz ${pos + 1} von ${deck.length}`;
@@ -196,14 +205,14 @@
     }
     locked = true;
     const it = deck[pos];
-    const right = endingOf(it);
+    const right = rightOf(it);
     const word = form(it, right);
     const ok = choice === right;
     answered++;
 
     buttons.forEach((b, i) => {
       b.disabled = true;
-      if (CHOICES[i] === right) b.classList.add("is-correct", `g-${it.g}`);
+      if (CHOICES[i] === right) b.classList.add("is-correct", `g-${it.g || "none"}`);
       else if (CHOICES[i] === choice) b.classList.add("is-wrong");
     });
 
@@ -274,7 +283,7 @@
         const li = document.createElement("li");
         const s = document.createElement("span");
         s.lang = "de";
-        renderSentence(s, it, form(it, endingOf(it)));
+        renderSentence(s, it, form(it, rightOf(it)));
         const note = document.createElement("span");
         note.style.color = "var(--muted)";
         note.textContent = ` (${rule(it)}; ${count} Fehler)`;
@@ -310,7 +319,7 @@
         const s = document.createElement("span");
         s.className = "word sentence-row";
         s.lang = "de";
-        renderSentence(s, it, form(it, endingOf(it)));
+        renderSentence(s, it, form(it, rightOf(it)));
         const tr = document.createElement("span");
         tr.className = "word-tr";
         tr.lang = lang;

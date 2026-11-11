@@ -38,12 +38,24 @@
   color: #fff;
   font-weight: 700;
 }
+/* Sentences without a noun gender (dative pronouns): bold and underlined. */
+.gap.filled.g-none {
+  background: none;
+  color: inherit;
+  border-bottom: 3px solid currentColor;
+  border-radius: 0;
+  padding: 0;
+}
 
 .sign.hide-hints .case { visibility: hidden; }
 
 /* Five answers: one row on wide screens, 3 + 2 on phones. */
 .answers.five { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
 .answers.five button { font-size: 1.3rem; padding: 14px 4px; }
+
+/* Eight pronouns: two rows of four. */
+.answers.eight { grid-template-columns: repeat(4, 1fr); }
+.answers.eight button { font-size: 1.3rem; padding: 14px 4px; }
 
 /* Table view */
 .endings {
