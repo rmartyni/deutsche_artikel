@@ -1,6 +1,8 @@
-// Possessive pronoun exercise (possessivpronomen.html), data in js/possessiv.js.
-// The correct form is built from the person's stem and the ending for the
-// case of the round and the gender of the noun.
+// Fill-the-gap engine for the grammar exercises: possessive pronouns
+// (js/possessiv.js) and "es gibt" with ein/kein (js/esgibt.js). Both decline
+// alike, so the correct form is the stem (from the person, or the item's
+// own stem "w") plus the ending for the case of the round and the gender of
+// the noun.
 (() => {
   const quizId = document.querySelector("[data-grammar]").dataset.grammar;
   const quiz = window.GRAMMAR[quizId];
@@ -14,8 +16,9 @@
     akk: { m: "en", f: "e", n: "", pl: "e" },
     dat: { m: "em", f: "er", n: "em", pl: "en" },
   };
-  // Answer buttons, in this order: mein, meine, meinen, meinem, meiner.
-  const CHOICES = ["", "e", "en", "em", "er"];
+  // Endings on the answer buttons, in order: mein, meine, meinen, meinem,
+  // meiner. An exercise with fewer cases can list fewer.
+  const CHOICES = quiz.choices || ["", "e", "en", "em", "er"];
   const CASES = { nom: "Nominativ", akk: "Akkusativ", dat: "Dativ" };
   const GENDERS = { m: "maskulin", f: "feminin", n: "neutral", pl: "Plural" };
 
@@ -24,7 +27,9 @@
     name: r.name,
     items: r.items.map((it) => ({ ...it, c: r.case })),
   }));
-  const OPTIONS = [...ROUNDS, { name: "Alle Fälle", items: ROUNDS.flatMap((r) => r.items) }];
+  const OPTIONS = ROUNDS.length > 1
+    ? [...ROUNDS, { name: "Alle Fälle", items: ROUNDS.flatMap((r) => r.items) }]
+    : ROUNDS;
 
   const ROUND_KEY = `${quizId}:round`;
 
@@ -68,8 +73,10 @@
   let view = "quiz"; // "quiz" or "table"
 
   // euer drops its second e before an ending: eure, euren, eurem, eurer.
+  const stemOf = (it) => (it.p ? STEMS[it.p] : it.w);
+
   function form(it, ending) {
-    const stem = STEMS[it.p];
+    const stem = stemOf(it);
     const word = ending && stem === "euer" ? `eur${ending}` : stem + ending;
     return it.s.startsWith("___") ? word[0].toUpperCase() + word.slice(1) : word;
   }
@@ -163,13 +170,15 @@
     fixing = null;
     $("pic").textContent = it.e;
     $("pic").hidden = !it.e;
-    $("person").textContent = `${it.p} → ${STEMS[it.p]}`;
+    // Without a person (es gibt) the line with person and case is left out.
+    $("person").parentElement.hidden = !it.p;
+    $("person").textContent = it.p ? `${it.p} → ${STEMS[it.p]}` : "";
     $("case").textContent = CASES[it.c];
     renderSentence($("sentence"), it);
     renderGloss(it);
     updateHints();
     $("feedback").className = "feedback";
-    $("feedback").innerHTML = '<span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis 5</span>.</span>';
+    $("feedback").innerHTML = `<span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis ${CHOICES.length}</span>.</span>`;
     buttons.forEach((b, i) => {
       b.disabled = false;
       b.classList.remove("is-correct", "is-wrong", "g-m", "g-f", "g-n", "g-pl");

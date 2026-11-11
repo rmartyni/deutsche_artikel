@@ -47,6 +47,6 @@
   const grammar = document.getElementById("grammar");
   for (const quiz of Object.values(window.GRAMMAR || {})) {
     const items = quiz.rounds.reduce((sum, r) => sum + r.items.length, 0);
-    addTile(grammar, quiz, [`${quiz.rounds.length} Fälle`, `${items} Sätze`]);
+    addTile(grammar, quiz, [quiz.info || `${quiz.rounds.length} Fälle`, `${items} Sätze`]);
   }
 })();

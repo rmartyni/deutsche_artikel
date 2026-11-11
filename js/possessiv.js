@@ -1,6 +1,6 @@
 // Sentences for the possessive pronoun exercise (possessivpronomen.html).
 // Each sentence has one gap, written as ___ . The correct form is not stored:
-// js/possessiv_quiz.js builds it from the person, the case of the round and
+// js/grammar_quiz.js builds it from the person, the case of the round and
 // the gender of the noun.
 //   p: person ("ich", "du", "er", "sie (Sg.)", "wir", "ihr", "Sie", "sie (Pl.)")
 //   s: sentence with the gap

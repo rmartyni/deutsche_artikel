@@ -1,6 +1,6 @@
-/* Possessive pronoun page, on top of css/quiz.css. Gender colours as in
-   the article quizzes: masculine blue, feminine red, neuter green, plural
-   purple. */
+/* Grammar exercises (possessive pronouns, es gibt), on top of css/quiz.css.
+   Gender colours as in the article quizzes: masculine blue, feminine red,
+   neuter green, plural purple. */
 
 .g-m, .answers button.g-m { --c: var(--der); }
 .g-f, .answers button.g-f { --c: var(--die); }
