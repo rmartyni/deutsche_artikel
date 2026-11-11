@@ -1,0 +1,72 @@
+/* Possessive pronoun page, on top of css/quiz.css. Gender colours as in
+   the article quizzes: masculine blue, feminine red, neuter green, plural
+   purple. */
+
+.g-m, .answers button.g-m { --c: var(--der); }
+.g-f, .answers button.g-f { --c: var(--die); }
+.g-n, .answers button.g-n { --c: var(--das); }
+.g-pl, .answers button.g-pl { --c: var(--plural); }
+
+.person {
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: 1.2rem;
+  opacity: 0.9;
+}
+.person .case { font-weight: 400; opacity: 0.85; }
+.person .case::before { content: "· "; }
+
+.sentence {
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-size: clamp(1.5rem, 7vw, 2.2rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.gap {
+  display: inline-block;
+  min-width: 3.5em;
+  border-bottom: 3px solid currentColor;
+  line-height: 1.1;
+}
+.gap.filled {
+  min-width: 0;
+  border-bottom: 0;
+  padding: 0 0.12em;
+  border-radius: 4px;
+  background: var(--c);
+  color: #fff;
+  font-weight: 700;
+}
+
+.sign.hide-hints .case { visibility: hidden; }
+
+/* Five answers: one row on wide screens, 3 + 2 on phones. */
+.answers.five { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+.answers.five button { font-size: 1.3rem; padding: 14px 4px; }
+
+/* Table view */
+.endings {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--font-sign);
+  font-size: 1.15rem;
+  width: 100%;
+  table-layout: fixed;
+}
+.endings th,
+.endings td { padding: 8px 6px; text-align: center; border-top: 1px solid var(--line); }
+.endings thead th { border-top: 0; color: var(--c); font-weight: 700; }
+.endings tbody th { text-align: left; color: var(--muted); font-weight: 600; padding-left: 14px; }
+.endings td b { color: var(--c); }
+
+.stems li { justify-content: flex-start; flex-wrap: wrap; }
+.stems li > span:first-child { min-width: 5.5rem; color: var(--muted); }
+.stems b { font-family: var(--font-sign); font-size: 1.2rem; }
+.stems .note { color: var(--muted); font-size: 0.9rem; }
+
+.sentence-row .gap.filled { font-weight: 700; }
+.group-title { color: var(--fg); }

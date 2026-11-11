@@ -12,6 +12,7 @@
   --der: #1f5fae;
   --die: #c0362c;
   --das: #23803f;
+  --plural: #7a4bab;
   --ok-bg: #e3f2e7;
   --bad-bg: #fbe5e3;
   --font-sign: "Barlow Semi Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
@@ -21,7 +22,7 @@
   :root:not([data-theme="light"]) {
     --bg: #161b1f; --surface: #20272c; --fg: #e8ecee; --muted: #9aa6ad; --line: #34404a;
     --sign: #7a4d2c; --sign-fg: #fff8f0;
-    --der: #6ea8f0; --die: #f07a6e; --das: #63c47f;
+    --der: #6ea8f0; --die: #f07a6e; --das: #63c47f; --plural: #b893e6;
     --ok-bg: #1d3424; --bad-bg: #3d2220;
     color-scheme: dark;
   }
@@ -29,7 +30,7 @@
 :root[data-theme="dark"] {
   --bg: #161b1f; --surface: #20272c; --fg: #e8ecee; --muted: #9aa6ad; --line: #34404a;
   --sign: #7a4d2c; --sign-fg: #fff8f0;
-  --der: #6ea8f0; --die: #f07a6e; --das: #63c47f;
+  --der: #6ea8f0; --die: #f07a6e; --das: #63c47f; --plural: #b893e6;
   --ok-bg: #1d3424; --bad-bg: #3d2220;
   color-scheme: dark;
 }

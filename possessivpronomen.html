@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Possessivpronomen: mein, dein, sein …</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/possessiv.css">
+</head>
+<body>
+
+<main class="app" data-grammar="possessiv">
+  <header>
+    <h1>Possessivpronomen</h1>
+    <div class="stats" aria-live="polite">
+      <span>Punkte <b id="score">0 / 0</b></span>
+      <span>Serie <b id="streak">0</b></span>
+    </div>
+  </header>
+
+  <nav class="views" aria-label="Ansicht">
+    <button type="button" id="view-quiz" data-view="quiz" aria-pressed="true">Üben</button>
+    <button type="button" id="view-table" data-view="table" aria-pressed="false">Tabelle</button>
+  </nav>
+
+  <div class="toolbar">
+    <nav class="sets" id="sets" aria-label="Runde wählen"></nav>
+    <div class="options">
+      <label class="toggle" for="hints">
+        <input type="checkbox" id="hints" role="switch" checked>
+        Hinweise und Übersetzung
+      </label>
+      <div class="langs" id="langs" role="group" aria-label="Sprache der Übersetzung">
+        <button type="button" id="lang-pl" data-lang="pl">PL</button>
+        <button type="button" id="lang-en" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="practice">
+  <section id="quiz">
+    <div class="quiz-body">
+      <div class="sign">
+        <div class="sign-inner">
+          <div class="pic" id="pic" aria-hidden="true"></div>
+          <div class="person" lang="de"><span id="person"></span> <span class="case" id="case"></span></div>
+          <div class="sentence" id="sentence" lang="de"></div>
+          <div class="gloss" id="gloss"></div>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite">
+        <span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis 5</span>.</span>
+      </div>
+
+      <div class="answers five" id="answers" lang="de">
+        <button type="button"></button>
+        <button type="button"></button>
+        <button type="button"></button>
+        <button type="button"></button>
+        <button type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" hidden>
+    <h2 id="summary-title">Ende</h2>
+    <div id="summary-body"></div>
+    <div><button type="button" class="btn" id="btn-restart">Noch einmal</button></div>
+  </section>
+
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <footer>
+    <span id="round-info"></span>
+    <span class="kbd-only">Enter: weiter</span>
+  </footer>
+  </div>
+
+  <section class="wordlist" id="table" hidden>
+    <h2>Endungen</h2>
+    <table class="endings" lang="de">
+      <thead>
+        <tr><th></th><th class="g-m">mask.</th><th class="g-f">fem.</th><th class="g-n">neutr.</th><th class="g-pl">Plural</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>Nom.</th><td class="g-m">mein</td><td class="g-f">mein<b>e</b></td><td class="g-n">mein</td><td class="g-pl">mein<b>e</b></td></tr>
+        <tr><th>Akk.</th><td class="g-m">mein<b>en</b></td><td class="g-f">mein<b>e</b></td><td class="g-n">mein</td><td class="g-pl">mein<b>e</b></td></tr>
+        <tr><th>Dat.</th><td class="g-m">mein<b>em</b></td><td class="g-f">mein<b>er</b></td><td class="g-n">mein<b>em</b></td><td class="g-pl">mein<b>en</b></td></tr>
+      </tbody>
+    </table>
+
+    <ul class="words stems" lang="de">
+      <li><span>ich</span><b>mein-</b></li>
+      <li><span>du</span><b>dein-</b></li>
+      <li><span>er / es</span><b>sein-</b></li>
+      <li><span>sie (Sg.)</span><b>ihr-</b></li>
+      <li><span>wir</span><b>unser-</b></li>
+      <li><span>ihr</span><b>euer-</b> <span class="note">eure, euren, eurem, eurer</span></li>
+      <li><span>Sie</span><b>Ihr-</b></li>
+      <li><span>sie (Pl.)</span><b>ihr-</b></li>
+    </ul>
+
+    <h2 id="table-title"></h2>
+    <div class="groups" id="sentences"></div>
+  </section>
+</main>
+
+<script src="js/possessiv.js"></script>
+<script src="js/possessiv_quiz.js"></script>
+</body>
+</html>
