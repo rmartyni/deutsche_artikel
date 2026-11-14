@@ -77,6 +77,12 @@
 .endings thead th { border-top: 0; color: var(--c); font-weight: 700; }
 .endings tbody th { text-align: left; color: var(--muted); font-weight: 600; padding-left: 14px; }
 .endings td b { color: var(--c); }
+.endings th small {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
 
 .stems li { justify-content: flex-start; flex-wrap: wrap; }
 .stems li > span:first-child { min-width: 5.5rem; color: var(--muted); }
