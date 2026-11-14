@@ -1,10 +1,11 @@
 // Fill-the-gap engine for the grammar exercises: possessive pronouns
-// (js/possessiv.js), "es gibt" with ein/kein (js/esgibt.js) and personal
-// pronouns in the dative (js/dativ.js).
+// (js/possessiv.js), "es gibt" with ein/kein (js/esgibt.js), personal
+// pronouns in the dative (js/dativ.js) and modal verbs (js/modalverben.js).
 // The first two decline alike, so the correct form is the stem (from the
 // person, or the item's own stem "w") plus the ending for the case of the
-// round and the gender of the noun. An exercise with a fixed list of
-// answers ("options") stores the correct one with each sentence instead (a).
+// round and the gender of the noun. Other exercises store the correct answer
+// with each sentence (a), chosen from fixed options: the same for every
+// sentence ("options" of the exercise) or its own (o).
 (() => {
   const quizId = document.querySelector("[data-grammar]").dataset.grammar;
   const quiz = window.GRAMMAR[quizId];
@@ -20,25 +21,28 @@
   };
   // Endings on the answer buttons, in order: mein, meine, meinen, meinem,
   // meiner. An exercise with fewer cases can list fewer.
-  // With fixed options the buttons show those words as they are.
-  const FIXED = Boolean(quiz.options);
-  const CHOICES = quiz.options || quiz.choices || ["", "e", "en", "em", "er"];
+  const ENDING_CHOICES = quiz.choices || ["", "e", "en", "em", "er"];
   const CASES = { nom: "Nominativ", akk: "Akkusativ", dat: "Dativ" };
   const GENDERS = { m: "maskulin", f: "feminin", n: "neutral", pl: "Plural" };
 
-  // Every sentence keeps the case of its round, also in "Alle Fälle".
+  // Fixed options are shown on the buttons as they are.
+  const isFixed = (it) => Boolean(it.o || quiz.options);
+  const choicesOf = (it) => it.o || quiz.options || ENDING_CHOICES;
+
+  // Every sentence keeps the case and name of its round, also in "Alle".
   const ROUNDS = quiz.rounds.map((r) => ({
     name: r.name,
-    items: r.items.map((it) => ({ ...it, c: r.case })),
+    items: r.items.map((it) => ({ ...it, c: r.case, rn: r.name })),
   }));
   const OPTIONS = ROUNDS.length > 1
-    ? [...ROUNDS, { name: "Alle Fälle", items: ROUNDS.flatMap((r) => r.items) }]
+    ? [...ROUNDS, { name: quiz.allName || "Alle Fälle", items: ROUNDS.flatMap((r) => r.items) }]
     : ROUNDS;
 
   const ROUND_KEY = `${quizId}:round`;
 
   const $ = (id) => document.getElementById(id);
-  const buttons = [...document.querySelectorAll(".answers button")];
+  let buttons = [];
+  let choices = []; // answers of the current sentence, one per button
 
   let round = 0;
   try {
@@ -82,17 +86,18 @@
   // second e before an ending: eure, euren, eurem, eurer.
   function form(it, choice) {
     let word = choice;
-    if (!FIXED) {
+    if (!isFixed(it)) {
       const stem = stemOf(it);
       word = choice && stem === "euer" ? `eur${choice}` : stem + choice;
     }
     return it.s.startsWith("___") ? word[0].toUpperCase() + word.slice(1) : word;
   }
 
-  const rightOf = (it) => (FIXED ? it.a : ENDINGS[it.c][it.g]);
+  const rightOf = (it) => (isFixed(it) ? it.a : ENDINGS[it.c][it.g]);
 
   function rule(it) {
-    if (FIXED) return `${CASES[it.c]} · ${it.p} → ${it.a}`;
+    if (it.why) return it.why;
+    if (isFixed(it)) return `${CASES[it.c]} · ${it.p} → ${it.a}`;
     const e = rightOf(it);
     return `${CASES[it.c]} · ${GENDERS[it.g]} → ${e ? `-${e}` : "ohne Endung"}`;
   }
@@ -103,8 +108,30 @@
     const [before, after] = it.s.split("___");
     const gap = document.createElement("span");
     gap.className = word ? `gap filled g-${it.g || "none"}` : "gap";
-    gap.textContent = word || "   ";
+    gap.textContent = word || "   ";
     el.append(before, gap, after);
+  }
+
+  // One button per choice; rebuilt only when the number of choices changes.
+  function renderButtons(it) {
+    choices = choicesOf(it);
+    const box = $("answers");
+    if (buttons.length !== choices.length) {
+      box.innerHTML = "";
+      box.dataset.n = choices.length;
+      buttons = choices.map((_, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.addEventListener("click", () => answer(choices[i]));
+        box.append(b);
+        return b;
+      });
+    }
+    buttons.forEach((b, i) => {
+      b.disabled = false;
+      b.classList.remove("is-correct", "is-wrong", "g-m", "g-f", "g-n", "g-pl", "g-none");
+      b.textContent = form(it, choices[i]);
+    });
   }
 
   function shuffle(list) {
@@ -179,22 +206,20 @@
     fixing = null;
     $("pic").textContent = it.e;
     $("pic").hidden = !it.e;
-    // Without a person (es gibt) the line with person and case is left out.
+    // The line above the sentence: the sentence's own hint (h, e.g. the verb
+    // to conjugate), or the person when the options are fixed pronouns.
     // Possessive pronouns show only the case: the buttons already give the
-    // stem, so the person would add nothing.
-    $("person").parentElement.hidden = !it.p;
-    $("person").textContent = FIXED ? it.p : "";
-    $("case").textContent = CASES[it.c];
+    // stem. Without hint and person (es gibt) the line is left out.
+    const hint = it.h || (quiz.options ? it.p : "");
+    $("person").textContent = hint;
+    $("case").textContent = CASES[it.c] || "";
+    $("person").parentElement.hidden = !hint && !(it.p && it.c);
     renderSentence($("sentence"), it);
     renderGloss(it);
     updateHints();
+    renderButtons(it);
     $("feedback").className = "feedback";
-    $("feedback").innerHTML = `<span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis ${CHOICES.length}</span>.</span>`;
-    buttons.forEach((b, i) => {
-      b.disabled = false;
-      b.classList.remove("is-correct", "is-wrong", "g-m", "g-f", "g-n", "g-pl", "g-none");
-      b.textContent = form(it, CHOICES[i]);
-    });
+    $("feedback").innerHTML = `<span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis ${choices.length}</span>.</span>`;
     $("round-info").textContent = `Satz ${pos + 1} von ${deck.length}`;
     $("bar").style.width = `${(pos / deck.length) * 100}%`;
   }
@@ -214,8 +239,8 @@
 
     buttons.forEach((b, i) => {
       b.disabled = true;
-      if (CHOICES[i] === right) b.classList.add("is-correct", `g-${it.g || "none"}`);
-      else if (CHOICES[i] === choice) b.classList.add("is-wrong");
+      if (choices[i] === right) b.classList.add("is-correct", `g-${it.g || "none"}`);
+      else if (choices[i] === choice) b.classList.add("is-wrong");
     });
 
     renderSentence($("sentence"), it, word);
@@ -233,7 +258,7 @@
       requeue(it);
       // The correct form stays clickable; pressing it moves on.
       fixing = right;
-      buttons.forEach((b, i) => { b.disabled = CHOICES[i] !== right; });
+      buttons.forEach((b, i) => { b.disabled = choices[i] !== right; });
       fb.className = "feedback bad";
       fb.textContent = `Falsch. Richtig ist: ${word} (${rule(it)}). Drücke „${word}“, um weiterzumachen. Der Satz kommt noch zweimal.`;
     }
@@ -298,22 +323,56 @@
     $("btn-restart").focus();
   }
 
+  // A table given by the exercise (quiz.table: head and rows; a cell is a
+  // string or {t, hl} with hl for a highlighted form). Other pages have their
+  // table as static HTML.
+  function renderFixedTable() {
+    const box = $("fixed-table");
+    if (!box || !quiz.table) return;
+    const table = document.createElement("table");
+    table.className = "endings conj";
+    table.lang = "de";
+    const head = table.createTHead().insertRow();
+    for (const h of quiz.table.head) {
+      const th = document.createElement("th");
+      th.textContent = h;
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of quiz.table.rows) {
+      const tr = body.insertRow();
+      row.forEach((cell, i) => {
+        const td = document.createElement(i === 0 ? "th" : "td");
+        const text = typeof cell === "string" ? cell : cell.t;
+        if (cell.hl) {
+          const b = document.createElement("b");
+          b.textContent = text;
+          td.append(b);
+        } else {
+          td.textContent = text;
+        }
+        tr.append(td);
+      });
+    }
+    box.append(table);
+  }
+
   // The sentences of the selected round with the answers filled in,
-  // grouped by case (the endings table above them is static HTML).
+  // grouped by the round they come from.
   function renderTable() {
     const r = OPTIONS[round];
     $("table-title").textContent = `${r.name} · ${r.items.length} Sätze`;
     const container = $("sentences");
     container.innerHTML = "";
-    for (const c of Object.keys(CASES)) {
-      const items = r.items.filter((it) => it.c === c);
+    for (const name of ROUNDS.map((x) => x.name)) {
+      const items = r.items.filter((it) => it.rn === name);
       if (!items.length) continue;
 
       const group = document.createElement("section");
       group.className = "group";
       const title = document.createElement("h3");
       title.className = "group-title";
-      title.innerHTML = `${CASES[c]} <span class="count">${items.length}</span>`;
+      title.innerHTML = `${name} <span class="count">${items.length}</span>`;
       const list = document.createElement("ul");
       list.className = "words";
       for (const it of items) {
@@ -344,7 +403,6 @@
     if (v === "table") renderTable();
   }
 
-  buttons.forEach((b, i) => b.addEventListener("click", () => answer(CHOICES[i])));
   $("btn-restart").addEventListener("click", newRound);
   $("hints").addEventListener("change", (e) => {
     hints = e.target.checked;
@@ -365,13 +423,14 @@
   }
   renderLangs();
   renderSets();
+  renderFixedTable();
 
   document.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey || view !== "quiz") return;
     const i = Number(e.key) - 1;
-    if (!$("quiz").hidden && i >= 0 && i < CHOICES.length) {
+    if (!$("quiz").hidden && i >= 0 && i < choices.length) {
       e.preventDefault();
-      answer(CHOICES[i]);
+      answer(choices[i]);
     } else if (e.key === "Enter" && !$("quiz").hidden && locked && fixing === null) {
       e.preventDefault();
       next();

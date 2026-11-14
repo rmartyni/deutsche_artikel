@@ -16,6 +16,7 @@
 .person .case { font-weight: 400; opacity: 0.85; }
 .person .case::before { content: "· "; }
 .person span:empty + .case::before { content: none; }
+.person .case:empty::before { content: none; }
 
 .sentence {
   font-family: var(--font-sign);
@@ -50,13 +51,14 @@
 
 .sign.hide-hints .case { visibility: hidden; }
 
-/* Five answers: one row on wide screens, 3 + 2 on phones. */
-.answers.five { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
-.answers.five button { font-size: 1.3rem; padding: 14px 4px; }
-
-/* Eight pronouns: two rows of four. */
-.answers.eight { grid-template-columns: repeat(4, 1fr); }
-.answers.eight button { font-size: 1.3rem; padding: 14px 4px; }
+/* The engine sets data-n to the number of answers. Five: one row on wide
+   screens, 3 + 2 on phones. Seven or eight: rows of four. */
+.answers[data-n="4"],
+.answers[data-n="7"],
+.answers[data-n="8"] { grid-template-columns: repeat(4, 1fr); }
+.answers[data-n="5"] { grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); }
+.answers:not([data-n="3"]) button { font-size: 1.3rem; padding: 14px 4px; }
+.answers[data-n="7"] button { font-size: 1.15rem; }
 
 /* Table view */
 .endings {
@@ -83,3 +85,9 @@
 
 .sentence-row .gap.filled { font-weight: 700; }
 .group-title { color: var(--fg); }
+
+/* Conjugation table of the modal verbs: wider than a phone, so it scrolls
+   sideways on its own. */
+.table-scroll { overflow-x: auto; }
+.endings.conj { table-layout: auto; min-width: 30rem; }
+.endings.conj td b { color: var(--die); }
