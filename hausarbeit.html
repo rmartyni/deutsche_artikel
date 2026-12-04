@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hausarbeit: das Bett machen, den Müll rausbringen …</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/quiz.css">
+<link rel="stylesheet" href="css/grammar.css">
+</head>
+<body>
+
+<main class="app" data-grammar="hausarbeit">
+  <header>
+    <h1>Hausarbeit</h1>
+    <div class="stats" aria-live="polite">
+      <span>Punkte <b id="score">0 / 0</b></span>
+      <span>Serie <b id="streak">0</b></span>
+    </div>
+  </header>
+
+  <nav class="views" aria-label="Ansicht">
+    <button type="button" id="view-quiz" data-view="quiz" aria-pressed="true">Üben</button>
+    <button type="button" id="view-table" data-view="table" aria-pressed="false">Tabelle</button>
+  </nav>
+
+  <div class="toolbar">
+    <nav class="sets" id="sets" aria-label="Runde wählen"></nav>
+    <div class="options">
+      <label class="toggle" for="hints">
+        <input type="checkbox" id="hints" role="switch" checked>
+        Bild und Übersetzung
+      </label>
+      <div class="langs" id="langs" role="group" aria-label="Sprache der Übersetzung">
+        <button type="button" id="lang-pl" data-lang="pl">PL</button>
+        <button type="button" id="lang-en" data-lang="en">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="practice">
+  <section id="quiz">
+    <div class="quiz-body">
+      <div class="sign">
+        <div class="sign-inner">
+          <div class="pic" id="pic" aria-hidden="true"></div>
+          <div class="person" lang="de" hidden><span id="person"></span> <span class="case" id="case"></span></div>
+          <div class="sentence" id="sentence" lang="de"></div>
+          <div class="gloss" id="gloss"></div>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite">
+        <span class="hint">Wähle die richtige Form<span class="kbd-only"> oder drücke 1 bis 4</span>.</span>
+      </div>
+
+      <div class="answers" id="answers" lang="de">
+      </div>
+    </div>
+  </section>
+
+  <section class="summary" id="summary" hidden>
+    <h2 id="summary-title">Ende</h2>
+    <div id="summary-body"></div>
+    <div><button type="button" class="btn" id="btn-restart">Noch einmal</button></div>
+  </section>
+
+  <div class="progress" aria-hidden="true"><span id="bar"></span></div>
+  <footer>
+    <span id="round-info"></span>
+    <span class="kbd-only">Enter: weiter</span>
+  </footer>
+  </div>
+
+  <section class="wordlist" id="table" hidden>
+    <h2>Trennbare Verben</h2>
+    <p class="table-note" lang="de">Der erste Teil steht am Ende des Satzes:
+      raus|bringen → Ich bringe den Müll <b>raus</b>. ein|kaufen → Ich kaufe gerne <b>ein</b>.</p>
+
+    <h2>Artikel im Akkusativ</h2>
+    <p class="table-note" lang="de">Nur maskulin ändert sich: <b>der</b> Boden → Ich wische <b>den</b> Boden.
+      die, das und Plural bleiben gleich.</p>
+
+    <h2 id="table-title"></h2>
+    <div class="groups" id="sentences"></div>
+  </section>
+</main>
+
+<script src="js/hausarbeit.js"></script>
+<script src="js/grammar_quiz.js"></script>
+</body>
+</html>

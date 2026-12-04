@@ -44,9 +44,11 @@
     addTile(exercises, quiz, [quiz.rounds.length === 1 ? "1 Runde" : `${quiz.rounds.length} Runden`, `${words} Wörter`]);
   }
 
-  const grammar = document.getElementById("grammar");
+  // Sentence exercises go to "Grammatik", or to the section their data names
+  // (section: "wortschatz").
   for (const quiz of Object.values(window.GRAMMAR || {})) {
     const items = quiz.rounds.reduce((sum, r) => sum + r.items.length, 0);
-    addTile(grammar, quiz, [quiz.info || `${quiz.rounds.length} Fälle`, `${items} Sätze`]);
+    const list = document.getElementById(quiz.section || "grammar");
+    addTile(list, quiz, [quiz.info || `${quiz.rounds.length} Fälle`, `${items} Sätze`]);
   }
 })();
